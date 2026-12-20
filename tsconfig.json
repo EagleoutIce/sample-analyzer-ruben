@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "outDir": "./dist/",
+    "rootDir" : ".",
     "strict": true,
     "alwaysStrict": true,
     "noUncheckedSideEffectImports": true,
