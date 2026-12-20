@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "main": "ts-node src/main.ts",
-    "build": "tsc --project . && esbuild --bundle dist/main.js --platform=node --tree-shaking=true --bundle --minify --external:clipboardy --target=node26 --outfile=dist/main.min.js && npm run build:copy-wasm",
+    "sigdb:download": "node -e \"require('@eagleoutice/flowr/project/sigdb/sigdb-download').downloadFullSigDb({ onProgress: console.log }).then(r => process.argv[1] && fs.cpSync(r.dir, process.argv[1], { recursive: true }))\"",
+    "build": "tsc --project . && esbuild --bundle dist/src/main.js --platform=node --tree-shaking=true --bundle --minify --external:clipboardy --target=node26 --outfile=dist/main.min.js && npm run build:copy-wasm",
     "build:copy-wasm": "mkdir -p dist/node_modules/@davisvaughan/tree-sitter-r/ && mkdir -p dist/node_modules/web-tree-sitter && cp node_modules/@davisvaughan/tree-sitter-r/tree-sitter-r.wasm dist/node_modules/@davisvaughan/tree-sitter-r/  && cp node_modules/web-tree-sitter/tree-sitter.wasm dist/node_modules/web-tree-sitter/"
   },
   "keywords": [],
@@ -18,6 +19,6 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@eagleoutice/flowr": "^2.15.8"
+    "@eagleoutice/flowr": "^2.17.23"
   }
 }

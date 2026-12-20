@@ -1,26 +1,35 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26.7-alpine3.24 AS builder
+FROM node:26.15-alpine3.25 AS builder
 
 WORKDIR /app
-
-# copy the source and build files of all modules into the workdir
-COPY ./src /app/src
-COPY ./package.json ./package-lock.json ./tsconfig.json /app/
 
 # install python and build tools for node-gyp
 RUN apk add --no-cache python3 make g++
 
-# install and build all modules
-RUN npm ci && npm run build
+# install all modules
+COPY ./package.json ./package-lock.json /app/
+RUN npm ci
 
-FROM node:26.7-alpine3.24 AS analyzer-sample
+# download flowR's signature database (before we copy the sources, so changing them does not download it again)
+RUN npm run sigdb:download -- /app/sigdb
+
+# copy the source and build files of all modules into the workdir and build them
+COPY ./src /app/src
+COPY ./tsconfig.json /app/
+RUN npm run build
+
+FROM node:26.15-alpine3.25 AS analyzer-sample
 
 LABEL author="Florian Sihler" git="https://github.com/flowr-analysis/sample-analyzer-project-query"
 
 WORKDIR /app
 
-# copy all package.jsons so we can install them (see below)
+# the signature database, flowR searches for it in this directory
+COPY --from=builder /app/sigdb /app/sigdb
+ENV FLOWR_SIGDB_DIR=/app/sigdb
+
+# copy the package.jsons and the built sample
 COPY ./package.json ./package-lock.json /app/
 COPY --from=builder /app/dist /app
 
@@ -33,6 +42,6 @@ ENTRYPOINT [\
    "node",\
    "--max-old-space-size=8192",\
    "--stack-size=8192",\
-   "--max-semi-space-size=8192",\
+   "--max-semi-space-size=64",\
    "/app/main.min.js"\
   ]
