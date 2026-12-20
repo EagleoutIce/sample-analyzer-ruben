@@ -3,7 +3,7 @@ import { DefaultDependencyCategoryNames } from '@eagleoutice/flowr/queries/catal
 import taggings from './function-taggings.json';
 
 export const query: Queries<SupportedQueryTypes> = [
-   // the pre-analyzed function taggings (import, model, tidy, transform, visualize) and the location map
+   // the pre-analyzed function taggings (import, model, tidy, transform, visualize)
    ...taggings as Queries<SupportedQueryTypes>,
    // what flowR knows by itself: all libraries, sources, reads, writes, plots, transformations, tests, ...
    { type: 'dependencies', enabledCategories: DefaultDependencyCategoryNames }

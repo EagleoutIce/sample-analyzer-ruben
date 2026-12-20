@@ -1,8 +1,5 @@
 [
    {
-      "type": "location-map"
-   },
-   {
       "type": "compound",
       "query": "call-context",
       "commonArguments": {
